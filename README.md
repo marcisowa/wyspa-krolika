@@ -19,3 +19,11 @@ Na iPadzie/iPhonie: Safari → Udostępnij → „Dodaj do ekranu początkowego�
 Świat 3D (Three.js) w stylu plastikowych zabawek: lewe kółko – chodzenie, różowy przycisk – skok (przytrzymaj w powietrzu, żeby szybować), dymek 💬 – rozmowa. Przeciągnij palcem po prawej stronie ekranu, żeby obrócić kamerę. Na wyspie są 3 ukryte gwiazdki do zdobycia skokami.
 
 Kod świata: `src/w3d.js`, budowanie: `npm install && npm run build` (tworzy `game3d.js`). Logika zadań, dialogów i sklepu: `core.js`.
+
+## Lektor (nagrania)
+
+Kwestie postaci są nagrane w Artlist (model Eleven v3, język polski) i pocięte na krótkie klipy w `assets/vo1/<głos>/<nr>.mp3`.
+`assets/vo1/vo.json` mapuje klucze (np. `q_after`, `n42`, `w_żaba`) i znormalizowane teksty na numery klipów.
+`say(tekst, głos, klucze)` w `core.js` odtwarza klipy po kolei przez Web Audio; jeśli nagrania brakuje, mówi głos systemowy.
+Głosy: Lisica – Piksel, Żabka – Iskierka, Sowa – Komunikat, Wiewiórka – Babeczka, Mewa – Strzał w dziesiątkę, narrator – Gracja.
+Skrypty w `tools/lektor/`: `phr.py` (teksty) → `plan.py` (partie) → nagranie → `check.py` (dopasowanie po ciszy) → `build.py` (klipy + vo.json).
