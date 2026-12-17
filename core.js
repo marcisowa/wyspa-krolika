@@ -22,6 +22,7 @@ const IT = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const VIL = {
   fox: { name: 'Lisica Ruda', col: '#f08a3c' }, owl: { name: 'Sowa Mądrala', col: '#a7774e' },
   frog: { name: 'Żabka Kumka', col: '#5cb85c' }, sq: { name: 'Wiewiórka Pestka', col: '#c8693a' },
+  pen: { name: 'Pingwin Pik', col: '#3d8fd6' }, bear: { name: 'Miś Bruno', col: '#e8505b' }, seal: { name: 'Foczka Fela', col: '#7c93b0' },
 };
 // ====== dźwięk i mowa ======
 let AC = null;
@@ -109,6 +110,15 @@ const CATS = { ou: ['ó', 'u'], zrz: ['ż', 'rz'], hch: ['h', 'ch'] };
 const FRUIT = [['🍎', 'jabłek'], ['🍓', 'truskawek'], ['🐚', 'muszelek'], ['🌰', 'żołędzi'], ['🍄', 'grzybków'], ['🌸', 'kwiatków']];
 const GOODS = [['🍐', 'gruszka'], ['🧃', 'sok'], ['🍪', 'ciastko'], ['🎈', 'balonik'], ['🍭', 'lizak'], ['🧁', 'babeczka']];
 const MAX = [20, 50, 100];
+// Śnieżna Wyspa: trudniejsza ortografia
+const WORDS2 = {
+  'ąę': [['🐍', 'w{ą}ż'], ['🕷️', 'paj{ą}k'], ['📖', 'ksi{ą}żka'], ['🐰', 'zaj{ą}c'], ['🌾', 'm{ą}ka'], ['🌙', 'miesi{ą}c'], ['✋', 'r{ę}ka'], ['🎣', 'w{ę}dka'], ['🦢', 'łab{ę}dź'], ['🌛', 'ksi{ę}życ'], ['🍖', 'mi{ę}so'], ['🪨', 'w{ę}giel']],
+  'Aa': [['🏙️', '{W}arszawa'], ['🇵🇱', '{P}olska'], ['🏰', '{K}raków'], ['🌊', '{W}isła'], ['👧', '{A}nia'], ['👦', '{T}omek'], ['🐶', '{B}urek'], ['🏔️', '{T}atry'], ['📅', '{p}oniedziałek'], ['🌸', '{m}aj'], ['☀️', '{l}ipiec'], ['🐱', '{k}ot']],
+  'ow': [['🐱', 'dużo kot{ów}'], ['🏠', 'dużo dom{ów}'], ['🐦', 'dużo ptak{ów}'], ['🌷', 'dużo kwiat{ów}'], ['🎈', 'dużo balon{ów}'], ['🚗', 'dużo samochod{ów}'], ['🍦', 'dużo lod{ów}'], ['🍅', 'dużo pomidor{ów}'], ['⏰', 'dużo zegar{ów}']],
+};
+const alt2 = g => ({ 'ą': 'on', 'ę': 'en', 'ów': 'uw' })[g] || (g === g.toUpperCase() ? g.toLowerCase() : g.toUpperCase());
+const HINT2 = { 'ąę': 'Słychać „on” albo „en”, a piszemy…?', 'Aa': 'Imiona i nazwy miejsc piszemy wielką literą. Dni, miesiące i zwykłe słowa – małą.', 'ow': 'Kogo? Czego? Dużo…' };
+const baskets = (e, n) => { let h = ''; for (let i = 0; i < n; i += 10) h += '<div class="basket">' + `<span>${e}</span>`.repeat(Math.min(10, n - i)) + '</div>'; return h; };
 let usedWords = [];
 const GEN = {
   fox(lv) {
@@ -132,6 +142,23 @@ const GEN = {
     }
     const a = ri(3, mx), b = ri(1, a - 1);
     return { q: `Masz w portfelu ${a} ${monet(a)}. ${g[0][1][0].toUpperCase() + g[0][1].slice(1)} kosztuje ${b}. Ile ci zostanie?`, vo: ['q_have', 'n' + a, 'c_' + g[0][1], 'n' + b, 'q_left'], html: `<div class="price">👛<b>${a} 🪙</b></div><span class="arrow">−</span><div class="price">${g[0][0]}<b>${b} 🪙</b></div>`, opts: numOpts(a - b), ans: a - b };
+  },
+  pen(lv) {
+    const b = pick([[2, 5, 10], [2, 3, 4, 5, 10], [2, 3, 4, 5, 6, 7, 8, 9, 10]][lv]), a = ri(1, [5, 8, 10][lv]), n = a * b;
+    const h = n <= 20 ? Array.from({ length: a }, () => baskets('🐟', b)).join('') : '';
+    return { q: `Ile to jest ${a} razy ${b}?`, vo: ['q_is', 'n' + a, 'razy', 'n' + b], html: `<div class="eq">${a} × ${b} = <span class="gap">?</span></div>` + h, hint: h ? `${a} razy po ${b} ${b === 1 ? 'rybce' : b < 5 ? 'rybki' : 'rybek'} – możesz policzyć!` : 'Pomyśl o tabliczce mnożenia.', opts: numOpts(n), ans: n, tap: !!h, done: fillGap(n) };
+  },
+  bear(lv) {
+    const b = pick([[2, 5, 10], [2, 3, 4, 5], [2, 3, 4, 5, 6, 7, 8, 9, 10]][lv]), c = ri(1, [5, 10, 10][lv]), a = b * c;
+    const h = a <= 20 ? baskets('❄️', a) + `<div class="big-emoji sm">${'☃️'.repeat(b)}</div>` : '';
+    return { q: `Ile to jest ${a} podzielić przez ${b}?`, vo: ['q_is', 'n' + a, 'przez', 'n' + b], html: `<div class="eq">${a} : ${b} = <span class="gap">?</span></div>` + h, hint: h ? 'Rozdziel śnieżki po równo między bałwanki.' : 'Ile razy ' + b + ' mieści się w ' + a + '?', opts: numOpts(c, 10), ans: c, tap: !!h, done: fillGap(c) };
+  },
+  seal(lv, cat) {
+    const cs = cat === 'all' ? Object.keys(WORDS2) : [cat], c = pick(cs);
+    let e, w, tries = 0; do { [e, w] = pick(WORDS2[c]); } while (usedWords.includes(w) && tries++ < 20);
+    usedWords.push(w); if (usedWords.length > 12) usedWords.shift();
+    const [, pre, g, post] = w.match(/^(.*)\{(.+)\}(.*)$/), full = pre + g + post;
+    return { q: `Jak napiszesz słowo: ${full}?`, vo: ['q_word', 'w_' + full], html: `<div class="big-emoji">${e}</div><div class="word">${pre}<span class="gap">?</span>${post}</div>`, hint: HINT2[c], opts: shuffle([g, alt2(g)]), ans: g, done: fillGap(g), okSay: full };
   },
   owl(lv, cat) {
     const letters = cat === 'all' ? Object.keys(PAIR) : CATS[cat];
@@ -172,6 +199,10 @@ function openVil(id) {
     [['ó / u', 'b', () => startTask('owl', 'ou')], ['ż / rz', 'p', () => startTask('owl', 'zrz')], ['h / ch', 'g', () => startTask('owl', 'hch')], ['Wszystko', '', () => startTask('owl', 'all')], later]);
   if (id === 'sq') talk(v, ['Dzień dobry, {n}! Witaj w moim sklepiku.', 'Możesz coś kupić albo pomóc mi liczyć monety.'],
     [['Zadanie 🧮', 'g', () => startTask('sq')], ['Sklep 🛍️', 'p', () => { closeDialog(); openShop(true); }], ['Pa pa!', 'w', closeDialog]]);
+  if (id === 'pen') talk(v, ['Cześć, {n}! Jestem Pingwin Pik.', 'Pomożesz mi z mnożeniem?'], [['Pomogę! ✨', 'g', () => startTask('pen')], later]);
+  if (id === 'bear') talk(v, ['Dzień dobry, {n}! Jestem Miś Bruno.', 'Dzielę śnieżki po równo. Pomożesz mi?'], [['Pomogę! ❄️', 'g', () => startTask('bear')], later]);
+  if (id === 'seal') talk(v, ['Hej, {n}! Jestem Foczka Fela.', 'Poćwiczymy pisanie? Co wybierasz?'],
+    [['ą / ę', 'b', () => startTask('seal', 'ąę')], ['Wielka litera', 'p', () => startTask('seal', 'Aa')], ['dużo …ów', 'g', () => startTask('seal', 'ow')], ['Wszystko', '', () => startTask('seal', 'all')], later]);
 }
 
 // ====== UI: zadania ======
@@ -258,7 +289,12 @@ $('#go').onclick = () => {
   if (!S.intro) { S.intro = true; save(); talk(VIL.owl, ['Witaj na Wyspie Królika, {n}!', 'Lewym kółkiem chodzisz, a różowym przyciskiem skaczesz!', 'Podejdź do zwierzątka i naciśnij dymek 💬, żeby porozmawiać.', 'Zwierzątka z wykrzyknikiem potrzebują twojej pomocy. Za każde zadanie dostaniesz monety!', 'W sklepie Wiewiórki Pestki kupisz za nie ubranka. Powodzenia!']); }
 };
 $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nm').blur(); });
-function openBoat() { talk({ name: 'Kapitan Mewa', col: '#5aa0d8' }, ['Ahoj, {n}! Ta łódka zabierze cię kiedyś na nowe wyspy.', 'Zbieraj gwiazdki – już wkrótce wypłyniemy!']); }
+function openBoat() {
+  const M = { name: 'Kapitan Mewa', col: '#5aa0d8' }, go = id => [['Płyniemy! ⛵', 'g', () => { closeDialog(); say('Cała naprzód!', 'gull', ['go']); FX.sail(id); }], later];
+  if (FX.where && FX.where() === 'snow') return talk(M, ['Ahoj, {n}!', 'Wracamy na Wyspę Królika?'], go('isl'));
+  if (S.stars < 3) return talk(M, ['Ahoj, {n}! Ta łódka zabierze cię kiedyś na nowe wyspy.', 'Zbierz najpierw trzy gwiazdki, a potem popłyniemy na Śnieżną Wyspę!']);
+  talk(M, ['Ahoj, {n}!', 'Płyniemy na Śnieżną Wyspę?'], go('snow'));
+}
 
 if (S) hud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

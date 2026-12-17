@@ -18,9 +18,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#5ec6d8;font-family:ui
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hidden{display:none!important}
 #hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-.pill{display:inline-block;background:#fffaf0;border-radius:999px;padding:8px 16px;font-weight:800;font-size:20px;box-shadow:0 4px 0 #e2cfa8,0 6px 14px rgba(0,0,0,.15);margin-right:8px;transition:transform .15s}
+.pill{display:inline-block;background:#fffaf0;border-radius:999px;padding:8px 13px;font-weight:800;font-size:19px;box-shadow:0 4px 0 #e2cfa8,0 6px 14px rgba(0,0,0,.15);margin-right:8px;transition:transform .15s}
 .pill.pop{transform:scale(1.25)}
-.ibtn{pointer-events:auto;width:52px;height:52px;border-radius:50%;border:0;background:#fffaf0;font-size:26px;box-shadow:0 4px 0 #e2cfa8,0 6px 14px rgba(0,0,0,.15);margin-left:8px;cursor:pointer}
+#hud>div{display:flex;flex-wrap:nowrap;align-items:center}
+.ibtn{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:0;background:#fffaf0;font-size:24px;box-shadow:0 4px 0 #e2cfa8,0 6px 14px rgba(0,0,0,.15);margin-left:8px;cursor:pointer;flex:none}
 .ibtn:active{transform:translateY(3px)}
 #dialog{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);width:min(680px,94vw);background:#fffaf0;border-radius:40px;padding:32px 28px 22px;box-shadow:0 8px 0 #e8d6b0,0 14px 30px rgba(0,0,0,.22);font-size:22px;line-height:1.4;min-height:130px;cursor:pointer}
 #dname{position:absolute;top:-20px;left:30px;padding:6px 20px;border-radius:999px;color:#fff;font-weight:800;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -56,6 +57,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .gap{display:inline-block;min-width:1.2em;border-bottom:5px dashed #e0a84a;color:#e0a84a}
 .gap.filled{border-bottom-color:#7fd36b;color:#4f9c40}
 .big-emoji{font-size:92px;line-height:1.1;width:100%}
+.big-emoji.sm{font-size:28px;line-height:1.2}
+.eq{font-size:46px;font-weight:900;width:100%}.eq .gap{display:inline-block;min-width:1.2em;color:#ff6f91}.eq .gap.filled{color:#3fb04a}
 .num{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:76px;padding:0 10px;border-radius:22px;background:#fff;box-shadow:0 4px 0 #e6d6b6;font-size:38px;font-weight:900}
 .num.gap{border:3px dashed #e0a84a;box-shadow:none;background:#fffdf7}
 .num.filled{border-color:#7fd36b;color:#4f9c40}
@@ -107,17 +110,36 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bJump.down{transform:translateY(4px) scale(.95)}
 #bAct{right:calc(env(safe-area-inset-right) + 40px);bottom:calc(env(safe-area-inset-bottom) + 142px);width:78px;height:78px;font-size:38px;background:radial-gradient(circle at 35% 30%,#fff,#bfe8ff 55%,#62b8f0);animation:bl 1s infinite}
 body.busy #joy,body.busy .cbtn{display:none}
+/* ---- urządzanie domku i podróże ---- */
+#deco{position:fixed;left:0;right:0;bottom:0;padding:10px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);background:rgba(255,248,236,.94);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:20}
+#dtop{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:46px}
+#dsel{display:flex;gap:8px}#dsel.off{visibility:hidden}
+#deco .btn{padding:8px 14px;font-size:17px;margin:0}
+#dhint{font:700 14px ui-rounded,system-ui,sans-serif;color:#8a6a55;margin:10px 2px 6px}
+#dcat{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.ditem{flex:0 0 auto;width:86px;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e6d3bd;font:800 13px ui-rounded,system-ui,sans-serif;color:#5a4636;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ditem span{font-size:30px}.ditem b{color:#d48a1c}.ditem.no{opacity:.45}
+#dcol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:800 14px ui-rounded,system-ui,sans-serif;color:#5a4636}
+#dcol span{margin-left:6px}
+.sw{width:32px;height:32px;border-radius:8px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}.sw.fl{border-radius:50%}.sw.on{border-color:#ff4f8b}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s;z-index:50}#fade.on{opacity:1}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
   <div><span class="pill" id="coins">🪙 0</span><span class="pill" id="stars">⭐ 0</span></div>
-  <div><button class="ibtn" id="bWear" aria-label="Szafa">👗</button><button class="ibtn" id="bSnd" aria-label="Dźwięk">🔊</button></div>
+  <div><button class="ibtn hidden" id="bDeco" aria-label="Urządzaj">🔨</button><button class="ibtn" id="bWear" aria-label="Szafa">👗</button><button class="ibtn" id="bSnd" aria-label="Dźwięk">🔊</button></div>
 </div>
 <div id="joy"><div id="knob"></div></div>
 <button id="bAct" class="cbtn hidden">💬</button>
 <button id="bJump" class="cbtn" aria-label="Skok">⤒</button>
+<div id="deco" class="hidden">
+  <div id="dtop"><div id="dsel" class="off"><button class="btn b" id="dRot">⟳ Obróć</button><button class="btn p" id="dBox">📦 Schowaj</button></div><button class="btn g" id="dOk">Gotowe ✔</button></div>
+  <div id="dhint">Kup mebel, a potem przesuwaj go palcem po pokoju.</div>
+  <div id="dcat"></div><div id="dcol"></div>
+</div>
+<div id="fade"></div>
 <div id="dialog" class="hidden"><div id="dname"></div><div id="dtext"></div><div id="dchoices"></div><div id="dnext">▼</div></div>
 <div id="task" class="overlay hidden"><div class="card">
   <div class="thead"><span class="tag" id="tname"></span><div class="dots" id="tdots"></div><button class="x" id="tx">✖</button></div>
